@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perdeci Veysel | Mimari Perde Tasarımı ve Akıllı Sistemler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --base: #1E2124;
+            --secondary: #2A2E32;
+            --panel: #343A40;
+            --text-primary: #ECE7E1;
+            --text-secondary: #B9B2A9;
+            --clay: #9C8B7E;
+            --earth: #7F7166;
+            --theatrical-red: #7B1E1E;
+        }
+        body {
+            background-color: var(--base);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Smooth Transitions */
+        .transition-soft { transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+        
+        /* Scroll Reveal Base States */
+        .reveal, .reveal-slow, .reveal-image {
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        .reveal { transform: translateY(40px); }
+        .reveal-slow { transform: translateY(60px); }
+        .reveal-image { transform: scale(1.05); filter: blur(5px); }
+
+        /* Animation Keyframes */
+        @keyframes revealUp {
+            from { opacity: 0; transform: translateY(40px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        @keyframes revealScale {
+            from { opacity: 0; transform: scale(1.05); filter: blur(10px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        /* Active Trigger Classes (Controlled by Intersection Observer) */
+        .visible.reveal {
+            animation: revealUp 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        
+        .visible.reveal-slow {
+            animation: revealUp 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .visible.reveal-image {
+            animation: revealScale 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Staggered Delay Helpers */
+        .delay-1 { animation-delay: 0.1s !important; }
+        .delay-2 { animation-delay: 0.25s !important; }
+        .delay-3 { animation-delay: 0.4s !important; }
+        .delay-4 { animation-delay: 0.55s !important; }
+        .delay-5 { animation-delay: 0.7s !important; }
+
+        @keyframes slowZoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+        .animate-slow-zoom {
+            animation: slowZoom 30s ease-in-out infinite alternate;
+        }
+
+        /* Curtain Intro */
+        .intro-curtain-container {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            pointer-events: none;
+        }
+        .intro-curtain-panel {
+            flex: 1;
+            height: 100%;
+            background-color: var(--theatrical-red);
+            position: relative;
+            transition: transform 2.2s cubic-bezier(0.7, 0, 0.3, 1);
+            pointer-events: auto;
+            background-image: repeating-linear-gradient(
+                90deg,
+                transparent,
+                rgba(0,0,0,0.15) 20px,
+                transparent 40px
+            );
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.5);
+        }
+        .intro-curtain-left { transform-origin: left; border-right: 2px solid rgba(0,0,0,0.2); }
+        .intro-curtain-right { transform-origin: right; border-left: 2px solid rgba(0,0,0,0.2); }
+        .intro-curtain-left.open { transform: translateX(-100%) skewX(-2deg); }
+        .intro-curtain-right.open { transform: translateX(100%) skewX(2deg); }
+
+        .curtain-container {
+            position: relative;
+            display: inline-flex;
+            overflow: hidden;
+            background: transparent;
+            padding: 4px 0;
+        }
+        .curtain-panel {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50.2%;
+            background-color: var(--theatrical-red);
+            z-index: 20;
+            transition: transform 1.2s cubic-bezier(0.7, 0, 0.3, 1);
+            pointer-events: none;
+            background-image: repeating-linear-gradient(90deg, transparent, rgba(0,0,0,0.1) 8px, transparent 16px);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.5);
+        }
+        .curtain-left { left: 0; transform: translateX(-102%) skewX(-5deg); }
+        .curtain-right { right: 0; transform: translateX(102%) skewX(5deg); }
+        .logo-group:hover .curtain-left { transform: translateX(0) skewX(0); }
+        .logo-group:hover .curtain-right { transform: translateX(0) skewX(0); }
+        
+        .img-overlay { position: relative; }
+        .img-overlay::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(30,33,36,0.5), transparent);
+            pointer-events: none;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        studio: '#1E2124',
+                        layer: '#2A2E32',
+                        panel: '#343A40',
+                        cream: '#ECE7E1',
+                        taupe: '#B9B2A9',
+                        clay: '#9C8B7E',
+                        earth: '#7F7166'
+                    }
+                }
+            }
+        }
+    </script>
+
+<link rel="stylesheet" href="/index.css">
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.40.0"
+  }
+}
+</script>
+  <script type="module" crossorigin src="/assets/index-D1gcLwfB.js"></script>
+</head>
+<body class="overflow-hidden">
+    <div id="root"></div>
+</body>
+</html>
